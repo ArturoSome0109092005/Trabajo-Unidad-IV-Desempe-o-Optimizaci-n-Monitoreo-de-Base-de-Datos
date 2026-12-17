@@ -1,0 +1,39 @@
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM ventas WHERE idcliente = 101;
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1046.00 rows=24 width=36) (actual time=0.905..6.228 rows=26 loops=1)
+   Filter: (idcliente = 101)
+   Rows Removed by Filter: 49974
+   Buffers: shared read=421
+ Planning:
+   Buffers: shared hit=51 read=19
+ Planning Time: 3.730 ms
+ Execution Time: 6.692 ms
+(8 rows)
+
+SELECT datname, xact_commit, xact_rollback, tup_inserted, tup_updated, tup_deleted, blks_read, blks_hit
+FROM pg_stat_database
+WHERE datname = current_database();
+ datname  | xact_commit | xact_rollback | tup_inserted | tup_updated | tup_deleted | blks_read | blks_hit 
+----------+-------------+---------------+--------------+-------------+-------------+-----------+----------
+ bdventas |          25 |             0 |        50052 |           3 |           0 |      1634 |   210285
+(1 row)
+
+SELECT pid, usename, state, wait_event_type, wait_event, left(query, 80) AS query_resumen
+FROM pg_stat_activity
+WHERE datname = current_database();
+ pid | usename  | state  | wait_event_type | wait_event |                                  query_resumen                                   
+-----+----------+--------+-----------------+------------+----------------------------------------------------------------------------------
+ 494 | postgres | active |                 |            | SELECT pid, usename, state, wait_event_type, wait_event, left(query, 80) AS quer
+(1 row)
+
+SELECT
+    pg_size_pretty(pg_database_size(current_database())) AS tamano_bd,
+    pg_size_pretty(pg_relation_size('ventas')) AS tamano_tabla,
+    pg_size_pretty(pg_total_relation_size('ventas')) AS tamano_total_con_indices;
+ tamano_bd | tamano_tabla | tamano_total_con_indices 
+-----------+--------------+--------------------------
+ 12 MB     | 3368 kB      | 4512 kB
+(1 row)
+

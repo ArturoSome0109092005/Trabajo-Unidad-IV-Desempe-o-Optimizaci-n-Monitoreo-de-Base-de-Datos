@@ -1,0 +1,72 @@
+===================================================================
+1. RESTAURACION DE PRUEBA - POSTGRESQL (bdventas_restore_test)
+===================================================================
+Archivo origen: /mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_postgres/bdventas_20261216_214419.dump
+NOTICE:  database "bdventas_restore_test" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE
+ filas_restauradas 
+-------------------
+             50000
+(1 row)
+
+   ciudad   | count 
+------------+-------
+ Culiacan   |  9953
+ Guamuchil  | 10076
+ Guasave    |  9968
+ Los Mochis | 10000
+ Mazatlan   | 10003
+(5 rows)
+
+
+===================================================================
+2. RESTAURACION DE PRUEBA - MONGODB (bdventas_restore_test)
+===================================================================
+Archivo origen: /mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_mongo/bdventas_20261216_214419.archive.gz
+{ ok: 1, dropped: 'bdventas_restore_test' }
+2026-12-16T21:44:22.177-0600	preparing collections to restore from
+2026-12-16T21:44:22.184-0600	reading metadata for `bdventas_restore_test.ventas_ref` from "archive `/mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_mongo/bdventas_20261216_214419.archive.gz`"
+2026-12-16T21:44:22.185-0600	reading metadata for `bdventas_restore_test.ventas_desnorm` from "archive `/mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_mongo/bdventas_20261216_214419.archive.gz`"
+2026-12-16T21:44:22.185-0600	reading metadata for `bdventas_restore_test.clientes_ref` from "archive `/mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_mongo/bdventas_20261216_214419.archive.gz`"
+2026-12-16T21:44:22.186-0600	reading metadata for `bdventas_restore_test.ventas` from "archive `/mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_mongo/bdventas_20261216_214419.archive.gz`"
+2026-12-16T21:44:22.197-0600	restoring `bdventas_restore_test.clientes_ref` from "archive `/mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_mongo/bdventas_20261216_214419.archive.gz`"
+2026-12-16T21:44:22.208-0600	finished restoring `bdventas_restore_test.clientes_ref` (1 document, 0 failures)
+2026-12-16T21:44:22.219-0600	restoring `bdventas_restore_test.ventas_desnorm` from "archive `/mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_mongo/bdventas_20261216_214419.archive.gz`"
+2026-12-16T21:44:22.231-0600	finished restoring `bdventas_restore_test.ventas_desnorm` (1 document, 0 failures)
+2026-12-16T21:44:22.250-0600	restoring `bdventas_restore_test.ventas_ref` from "archive `/mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_mongo/bdventas_20261216_214419.archive.gz`"
+2026-12-16T21:44:22.261-0600	finished restoring `bdventas_restore_test.ventas_ref` (1 document, 0 failures)
+2026-12-16T21:44:22.272-0600	restoring `bdventas_restore_test.ventas` from "archive `/mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/backups_mongo/bdventas_20261216_214419.archive.gz`"
+2026-12-16T21:44:22.728-0600	finished restoring `bdventas_restore_test.ventas` (50000 documents, 0 failures)
+2026-12-16T21:44:22.729-0600	no indexes to restore for collection `bdventas_restore_test.ventas_desnorm`
+2026-12-16T21:44:22.729-0600	no indexes to restore for collection `bdventas_restore_test.clientes_ref`
+2026-12-16T21:44:22.730-0600	restoring indexes for collection `bdventas_restore_test.ventas` from metadata
+2026-12-16T21:44:22.730-0600	index: &idx.IndexDocument{Options:bson.M{"name":"idx_ventas_cliente", "v":2}, Key:bson.D{bson.E{Key:"idcliente", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-12-16T21:44:22.730-0600	no indexes to restore for collection `bdventas_restore_test.ventas_ref`
+2026-12-16T21:44:22.731-0600	index: &idx.IndexDocument{Options:bson.M{"name":"idx_ventas_estado_fecha", "v":2}, Key:bson.D{bson.E{Key:"estado", Value:1}, bson.E{Key:"fecha_venta", Value:-1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-12-16T21:44:22.852-0600	50003 document(s) restored successfully. 0 document(s) failed to restore.
+Documentos restaurados en ventas: 50000
+[
+  {
+    _id: 'Culiacan',
+    total: 9855
+  },
+  {
+    _id: 'Guamuchil',
+    total: 10164
+  },
+  {
+    _id: 'Guasave',
+    total: 10070
+  },
+  {
+    _id: 'Los Mochis',
+    total: 9974
+  },
+  {
+    _id: 'Mazatlan',
+    total: 9937
+  }
+]
+
+=== PRUEBA DE RESTAURACION EXITOSA EN AMBOS MOTORES ===

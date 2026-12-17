@@ -1,0 +1,36 @@
+=== 1. ANTES: Filtro con función $dateToString y sin proyección ===
+{
+  stage: 'COLLSCAN',
+  executionTimeMillis: 24,
+  nReturned: 85,
+  totalDocsExamined: 50000
+}
+
+=== 2. DESPUES: Reescritura por rango de fecha y proyección limitada ===
+{
+  stage: 'PROJECTION_SIMPLE',
+  inputStage: 'COLLSCAN',
+  executionTimeMillis: 15,
+  nReturned: 85,
+  totalDocsExamined: 50000
+}
+
+=== 3. Estadísticas de colección (db.ventas.stats()) ===
+{
+  ns: 'bdventas.ventas',
+  count: 50000,
+  sizeMB: 5.57,
+  storageSizeMB: 0,
+  nindexes: 1,
+  totalIndexSizeKB: 4
+}
+
+=== 4. Paginación por clave (_id) ===
+{
+  stage: 'LIMIT',
+  inputStage: 'PROJECTION_SIMPLE',
+  executionTimeMillis: 0,
+  nReturned: 100,
+  totalKeysExamined: 100,
+  totalDocsExamined: 100
+}

@@ -1,0 +1,138 @@
+CREATE TEMP TABLE t_bench(paso TEXT, ms NUMERIC);
+CREATE TABLE
+DO $$
+DECLARE t0 TIMESTAMP; t1 TIMESTAMP;
+BEGIN
+  t0 := clock_timestamp();
+  INSERT INTO ventas (idcliente, fecha_venta, importe, estado, ciudad)
+  SELECT floor(random()*2000+1)::INT, DATE '2026-06-01' + floor(random()*30)::INT,
+         round((random()*5000+100)::NUMERIC,2), 'Pagada', 'Culiacan'
+  FROM generate_series(1, 5000);
+  t1 := clock_timestamp();
+  INSERT INTO t_bench VALUES ('INSERT 5000 sin indices secundarios', round(extract(epoch from (t1-t0))*1000, 2));
+END $$;
+DO
+DELETE FROM ventas WHERE id > 50000;
+DELETE 5000
+ANALYZE ventas;
+ANALYZE
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, idcliente, fecha_venta, importe FROM ventas WHERE idcliente = 101;
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1088.00 rows=24 width=19) (actual time=0.052..1.771 rows=26 loops=1)
+   Filter: (idcliente = 101)
+   Rows Removed by Filter: 49974
+   Buffers: shared hit=463
+ Planning:
+   Buffers: shared hit=28
+ Planning Time: 0.081 ms
+ Execution Time: 1.783 ms
+(8 rows)
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, idcliente, fecha_venta, importe
+FROM ventas
+WHERE estado = 'Pagada'
+  AND fecha_venta >= DATE '2026-01-01'
+  AND fecha_venta <  DATE '2026-02-01';
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1338.00 rows=1076 width=19) (actual time=0.004..2.251 rows=1068 loops=1)
+   Filter: ((fecha_venta >= '2026-01-01'::date) AND (fecha_venta < '2026-02-01'::date) AND ((estado)::text = 'Pagada'::text))
+   Rows Removed by Filter: 48932
+   Buffers: shared hit=463
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.041 ms
+ Execution Time: 2.285 ms
+(8 rows)
+
+CREATE INDEX idx_ventas_cliente ON ventas(idcliente);
+CREATE INDEX
+CREATE INDEX idx_ventas_estado_fecha ON ventas(estado, fecha_venta);
+CREATE INDEX
+ANALYZE ventas;
+ANALYZE
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, idcliente, fecha_venta, importe FROM ventas WHERE idcliente = 101;
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on ventas  (cost=4.48..84.38 rows=24 width=19) (actual time=0.024..0.045 rows=26 loops=1)
+   Recheck Cond: (idcliente = 101)
+   Heap Blocks: exact=25
+   Buffers: shared hit=25 read=2
+   ->  Bitmap Index Scan on idx_ventas_cliente  (cost=0.00..4.47 rows=24 width=0) (actual time=0.018..0.018 rows=26 loops=1)
+         Index Cond: (idcliente = 101)
+         Buffers: shared read=2
+ Planning:
+   Buffers: shared hit=16 read=2
+ Planning Time: 0.102 ms
+ Execution Time: 0.061 ms
+(11 rows)
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, idcliente, fecha_venta, importe
+FROM ventas
+WHERE estado = 'Pagada'
+  AND fecha_venta >= DATE '2026-01-01'
+  AND fecha_venta <  DATE '2026-02-01';
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on ventas  (cost=21.59..502.84 rows=1043 width=19) (actual time=0.079..0.387 rows=1068 loops=1)
+   Recheck Cond: (((estado)::text = 'Pagada'::text) AND (fecha_venta >= '2026-01-01'::date) AND (fecha_venta < '2026-02-01'::date))
+   Heap Blocks: exact=393
+   Buffers: shared hit=393 read=2
+   ->  Bitmap Index Scan on idx_ventas_estado_fecha  (cost=0.00..21.33 rows=1043 width=0) (actual time=0.049..0.049 rows=1068 loops=1)
+         Index Cond: (((estado)::text = 'Pagada'::text) AND (fecha_venta >= '2026-01-01'::date) AND (fecha_venta < '2026-02-01'::date))
+         Buffers: shared read=2
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.054 ms
+ Execution Time: 0.424 ms
+(11 rows)
+
+CREATE INDEX idx_test_ciudad ON ventas(ciudad);
+CREATE INDEX
+CREATE INDEX idx_test_importe ON ventas(importe);
+CREATE INDEX
+DO $$
+DECLARE t0 TIMESTAMP; t1 TIMESTAMP;
+BEGIN
+  t0 := clock_timestamp();
+  INSERT INTO ventas (idcliente, fecha_venta, importe, estado, ciudad)
+  SELECT floor(random()*2000+1)::INT, DATE '2026-06-01' + floor(random()*30)::INT,
+         round((random()*5000+100)::NUMERIC,2), 'Pagada', 'Culiacan'
+  FROM generate_series(1, 5000);
+  t1 := clock_timestamp();
+  INSERT INTO t_bench VALUES ('INSERT 5000 con 4 indices secundarios', round(extract(epoch from (t1-t0))*1000, 2));
+END $$;
+DO
+SELECT * FROM t_bench;
+                 paso                  |  ms   
+---------------------------------------+-------
+ INSERT 5000 sin indices secundarios   | 13.98
+ INSERT 5000 con 4 indices secundarios | 32.33
+(2 rows)
+
+SELECT indexname, pg_size_pretty(pg_relation_size(indexname::regclass)) AS tamano
+FROM pg_indexes
+WHERE tablename = 'ventas'
+ORDER BY indexname;
+        indexname        | tamano  
+-------------------------+---------
+ idx_test_ciudad         | 400 kB
+ idx_test_importe        | 1624 kB
+ idx_ventas_cliente      | 456 kB
+ idx_ventas_estado_fecha | 456 kB
+ ventas_pkey             | 1328 kB
+(5 rows)
+
+DELETE FROM ventas WHERE id > 50000;
+DELETE 5000
+DROP INDEX idx_test_ciudad;
+DROP INDEX
+DROP INDEX idx_test_importe;
+DROP INDEX
+ANALYZE ventas;
+ANALYZE

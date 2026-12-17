@@ -1,0 +1,50 @@
+=== LAB 4.1: Consulta por cliente sin índice — explain('executionStats') ===
+{
+  stage: 'COLLSCAN',
+  executionTimeMillis: 13,
+  nReturned: 23,
+  totalKeysExamined: 0,
+  totalDocsExamined: 50000
+}
+
+=== Contadores operativos (db.serverStatus().opcounters) ===
+{
+  insert: Long('50000'),
+  query: Long('1'),
+  update: Long('0'),
+  delete: Long('0'),
+  getmore: Long('0'),
+  command: Long('29')
+}
+
+=== Conexiones, memoria y caché WiredTiger ===
+{
+  connections: {
+    current: 4,
+    available: 4092,
+    active: 1
+  },
+  memMB: {
+    bits: 64,
+    resident: 159,
+    virtual: 595,
+    supported: true
+  },
+  wiredTigerCache: {
+    bytesInCache: 17642687,
+    maxBytesConfigured: Long('7817134080'),
+    pagesReadIntoCache: 0
+  }
+}
+
+=== Tamaño de base de datos y colección ventas ===
+{
+  db: 'bdventas',
+  collections: Long('1'),
+  objects: Long('50000'),
+  dataSizeMB: 5.57,
+  storageSizeMB: 0,
+  totalIndexSizeMB: 0,
+  ventasCount: 50000,
+  ventasAvgObjSizeBytes: 116
+}

@@ -1,0 +1,76 @@
+SELECT version();
+                                                                 version                                                                  
+------------------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+(1 row)
+
+DROP TABLE IF EXISTS ventas;
+psql:/mnt/c/Users/artur/Downloads/TAREA FIdel/unidad4-dba-postgres-mongo/scripts/01_setup_postgres.sql:16: NOTICE:  table "ventas" does not exist, skipping
+DROP TABLE
+CREATE TABLE ventas (
+    id SERIAL PRIMARY KEY,
+    idcliente INT NOT NULL,
+    fecha_venta DATE NOT NULL,
+    importe NUMERIC(10, 2) NOT NULL,
+    estado VARCHAR(15) NOT NULL CHECK (estado IN ('Pagada', 'Pendiente')),
+    ciudad VARCHAR(30) NOT NULL CHECK (ciudad IN ('Culiacan', 'Los Mochis', 'Guasave', 'Guamuchil', 'Mazatlan'))
+);
+CREATE TABLE
+SELECT setseed(0.42);
+ setseed 
+---------
+ 
+(1 row)
+
+INSERT INTO ventas (idcliente, fecha_venta, importe, estado, ciudad)
+SELECT
+    floor(random() * 2000 + 1)::INT,
+    DATE '2025-01-01' + floor(random() * 699)::INT,
+    round((random() * 14950 + 50)::NUMERIC, 2),
+    (ARRAY['Pagada', 'Pendiente'])[floor(random() * 2 + 1)::INT],
+    (ARRAY['Culiacan', 'Los Mochis', 'Guasave', 'Guamuchil', 'Mazatlan'])[floor(random() * 5 + 1)::INT]
+FROM generate_series(1, 50000);
+INSERT 0 50000
+SELECT COUNT(*) AS total_registros FROM ventas;
+ total_registros 
+-----------------
+           50000
+(1 row)
+
+SELECT * FROM ventas LIMIT 10;
+ id | idcliente | fecha_venta | importe  |  estado   |   ciudad   
+----+-----------+-------------+----------+-----------+------------
+  1 |      1486 | 2025-09-11  | 14052.24 | Pagada    | Culiacan
+  2 |       428 | 2025-12-10  |  5869.24 | Pendiente | Guamuchil
+  3 |      1140 | 2026-11-09  | 12583.66 | Pendiente | Culiacan
+  4 |       389 | 2025-08-07  | 13144.93 | Pagada    | Mazatlan
+  5 |       820 | 2025-08-10  |  6375.44 | Pagada    | Mazatlan
+  6 |      1764 | 2026-10-22  |  5358.87 | Pagada    | Guamuchil
+  7 |       413 | 2026-03-22  |  4113.63 | Pagada    | Los Mochis
+  8 |       243 | 2026-08-21  | 14098.24 | Pendiente | Culiacan
+  9 |      1653 | 2025-01-14  |  3556.31 | Pendiente | Mazatlan
+ 10 |        42 | 2025-03-25  |  1721.31 | Pagada    | Culiacan
+(10 rows)
+
+SELECT ciudad, COUNT(*) AS total_ventas
+FROM ventas
+GROUP BY ciudad
+ORDER BY total_ventas DESC;
+   ciudad   | total_ventas 
+------------+--------------
+ Guamuchil  |        10076
+ Mazatlan   |        10003
+ Los Mochis |        10000
+ Guasave    |         9968
+ Culiacan   |         9953
+(5 rows)
+
+SELECT estado, COUNT(*) AS total_ventas, ROUND(AVG(importe), 2) AS importe_promedio
+FROM ventas
+GROUP BY estado;
+  estado   | total_ventas | importe_promedio 
+-----------+--------------+------------------
+ Pagada    |        24859 |          7555.02
+ Pendiente |        25141 |          7480.82
+(2 rows)
+

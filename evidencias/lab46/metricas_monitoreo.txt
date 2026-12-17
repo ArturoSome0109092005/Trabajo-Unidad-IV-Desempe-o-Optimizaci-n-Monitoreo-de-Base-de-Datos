@@ -1,0 +1,86 @@
+===================================================================
+1. METRICAS BASICAS DE POSTGRESQL
+===================================================================
+SELECT
+    pg_size_pretty(pg_database_size(current_database())) AS tamano_bd,
+    pg_size_pretty(pg_total_relation_size('ventas')) AS tamano_ventas_total;
+ tamano_bd | tamano_ventas_total 
+-----------+---------------------
+ 14 MB     | 6312 kB
+(1 row)
+
+SELECT
+    datname,
+    numbackends AS conexiones_activas,
+    xact_commit,
+    xact_rollback,
+    tup_inserted,
+    tup_updated,
+    tup_deleted,
+    round(100.0 * blks_hit / NULLIF(blks_hit + blks_read, 0), 2) AS cache_hit_ratio_pct
+FROM pg_stat_database
+WHERE datname = current_database();
+ datname  | conexiones_activas | xact_commit | xact_rollback | tup_inserted | tup_updated | tup_deleted | cache_hit_ratio_pct 
+----------+--------------------+-------------+---------------+--------------+-------------+-------------+---------------------
+ bdventas |                  1 |          14 |             1 |            0 |           5 |           0 |               95.76
+(1 row)
+
+VACUUM (VERBOSE, ANALYZE) ventas;
+INFO:  vacuuming "bdventas.public.ventas"
+INFO:  finished vacuuming "bdventas.public.ventas": index scans: 1
+pages: 0 removed, 505 remain, 85 scanned (16.83% of total)
+tuples: 5004 removed, 41703 remain, 0 are dead but not yet removable
+removable cutoff: 934, which was 0 XIDs old when operation ended
+frozen: 2 pages from table (0.40% of total) had 119 tuples frozen
+index scan needed: 85 pages from table (16.83% of total) had 10003 dead item identifiers removed
+index "ventas_pkey": pages: 166 in total, 26 newly deleted, 26 currently deleted, 0 reusable
+index "idx_ventas_cliente": pages: 57 in total, 0 newly deleted, 0 currently deleted, 0 reusable
+index "idx_ventas_estado_fecha": pages: 57 in total, 0 newly deleted, 0 currently deleted, 0 reusable
+avg read rate: 211.526 MB/s, avg write rate: 126.450 MB/s
+buffer usage: 294 hits, 455 misses, 272 dirtied
+WAL usage: 365 records, 183 full page images, 673910 bytes
+system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.01 s
+INFO:  analyzing "public.ventas"
+INFO:  "ventas": scanned 505 of 505 pages, containing 50000 live rows and 0 dead rows; 30000 rows in sample, 50000 estimated total rows
+VACUUM
+
+===================================================================
+2. METRICAS BASICAS DE MONGODB Y VALIDACION DE COLECCION
+===================================================================
+{
+  host: 'ArturoSome01:27018',
+  version: '7.0.48',
+  uptimeSec: 6,
+  connections: {
+    current: 4,
+    available: 4092,
+    active: 1
+  },
+  opcounters: {
+    insert: Long('60003'),
+    query: Long('6'),
+    update: Long('0'),
+    delete: Long('2'),
+    getmore: Long('0'),
+    command: Long('95')
+  },
+  memMB: {
+    bits: 64,
+    resident: 169,
+    virtual: 616,
+    supported: true
+  },
+  dbSizeMB: 5.57,
+  storageSizeMB: 0.44,
+  indexSizeMB: 0.88
+}
+
+--- Validación de integridad (equivalente DBCC en MongoDB) ---
+{
+  ns: 'bdventas.ventas',
+  valid: true,
+  nrecords: 50000,
+  nIndexes: 3,
+  warnings: [],
+  errors: []
+}

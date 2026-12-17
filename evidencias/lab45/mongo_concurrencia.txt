@@ -1,0 +1,19 @@
+===================================================================
+MONGODB: ACTUALIZACION ATOMICA $inc CON 2 CLIENTES CONCURRENTES
+===================================================================
+Estado inicial:
+{
+  _id: 'PROD-001',
+  producto: 'Laptop Pro 15',
+  stock: 100
+}
+
+Cliente 1 completó 50 operaciones $inc (-1) en 42 ms
+Cliente 2 completó 50 operaciones $inc (-1) en 42 ms
+
+Estado final (esperado: stock = 0 sin pérdida de actualizaciones):
+{
+  _id: 'PROD-001',
+  producto: 'Laptop Pro 15',
+  stock: 0
+}

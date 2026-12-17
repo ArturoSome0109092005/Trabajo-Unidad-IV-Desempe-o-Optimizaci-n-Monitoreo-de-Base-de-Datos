@@ -1,0 +1,85 @@
+=== Versión de MongoDB ===
+7.0.48
+Insertados 50000 documentos en 589 ms
+
+=== Muestra de 5 documentos ===
+[
+  {
+    _id: ObjectId('6b235a8cfbf4002331eeb9ca'),
+    idcliente: 505,
+    fecha_venta: ISODate('2025-03-03T00:00:00.000Z'),
+    importe: 8680.35,
+    estado: 'Pagada',
+    ciudad: 'Los Mochis'
+  },
+  {
+    _id: ObjectId('6b235a8cfbf4002331eeb9cb'),
+    idcliente: 52,
+    fecha_venta: ISODate('2025-11-09T00:00:00.000Z'),
+    importe: 1820.98,
+    estado: 'Pendiente',
+    ciudad: 'Mazatlan'
+  },
+  {
+    _id: ObjectId('6b235a8cfbf4002331eeb9cc'),
+    idcliente: 1707,
+    fecha_venta: ISODate('2025-12-16T00:00:00.000Z'),
+    importe: 9647.91,
+    estado: 'Pendiente',
+    ciudad: 'Guasave'
+  },
+  {
+    _id: ObjectId('6b235a8cfbf4002331eeb9cd'),
+    idcliente: 182,
+    fecha_venta: ISODate('2025-04-09T00:00:00.000Z'),
+    importe: 14253.82,
+    estado: 'Pendiente',
+    ciudad: 'Mazatlan'
+  },
+  {
+    _id: ObjectId('6b235a8cfbf4002331eeb9ce'),
+    idcliente: 1102,
+    fecha_venta: ISODate('2025-05-07T00:00:00.000Z'),
+    importe: 8273.78,
+    estado: 'Pagada',
+    ciudad: 'Mazatlan'
+  }
+]
+
+=== Distribución por ciudad ===
+[
+  {
+    _id: 'Guamuchil',
+    total_ventas: 10164
+  },
+  {
+    _id: 'Guasave',
+    total_ventas: 10070
+  },
+  {
+    _id: 'Los Mochis',
+    total_ventas: 9974
+  },
+  {
+    _id: 'Mazatlan',
+    total_ventas: 9937
+  },
+  {
+    _id: 'Culiacan',
+    total_ventas: 9855
+  }
+]
+
+=== Distribución por estado ===
+[
+  {
+    _id: 'Pendiente',
+    total_ventas: 24970,
+    importe_promedio: 7492.893433720465
+  },
+  {
+    _id: 'Pagada',
+    total_ventas: 25030,
+    importe_promedio: 7515.888423891331
+  }
+]

@@ -1,0 +1,48 @@
+===================================================================
+SIMULACION DE INCIDENTE: CONSULTA LENTA EN POSTGRESQL
+===================================================================
+--- Detección en vivo con pg_stat_activity ---
+ pid |    duracion     | state  | wait_event_type | wait_event |                                    query                                    
+-----+-----------------+--------+-----------------+------------+-----------------------------------------------------------------------------
+ 618 | 00:00:00.696304 | active | Timeout         | PgSleep    | SELECT ciudad, COUNT(*), SUM(importe), pg_sleep(2.5) FROM ventas WHERE ciud
+ 626 | 00:00:00        | active |                 |            | SELECT pid, now() - query_start AS duracion, state, wait_event_type, wait_e
+(2 rows)
+
+
+--- Diagnóstico EXPLAIN (ANALYZE, BUFFERS) de consulta costosa sin índice ---
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1395.22..1395.27 rows=20 width=19) (actual time=4.034..4.035 rows=20 loops=1)
+   Buffers: shared hit=508
+   ->  Sort  (cost=1395.22..1420.14 rows=9967 width=19) (actual time=4.033..4.034 rows=20 loops=1)
+         Sort Key: importe DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=508
+         ->  Seq Scan on ventas  (cost=0.00..1130.00 rows=9967 width=19) (actual time=0.007..3.006 rows=9953 loops=1)
+               Filter: ((ciudad)::text = 'Culiacan'::text)
+               Rows Removed by Filter: 40047
+               Buffers: shared hit=505
+ Planning:
+   Buffers: shared hit=132
+ Planning Time: 0.298 ms
+ Execution Time: 4.089 ms
+(14 rows)
+
+
+===================================================================
+SIMULACION DE INCIDENTE: CONSULTA LENTA EN MONGODB (PROFILER)
+===================================================================
+Documentos devueltos: 20
+
+--- Registro capturado en system.profile ---
+[
+  {
+    op: 'query',
+    ns: 'bdventas.ventas',
+    keysExamined: 0,
+    docsExamined: 50000,
+    nreturned: 20,
+    millis: 15,
+    planSummary: 'COLLSCAN'
+  }
+]

@@ -1,0 +1,78 @@
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM ventas
+WHERE TO_CHAR(fecha_venta, 'YYYY-MM-DD') = '2026-01-10';
+                                               QUERY PLAN                                               
+--------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1296.00 rows=250 width=36) (actual time=0.387..13.640 rows=72 loops=1)
+   Filter: (to_char((fecha_venta)::timestamp with time zone, 'YYYY-MM-DD'::text) = '2026-01-10'::text)
+   Rows Removed by Filter: 49928
+   Buffers: shared hit=421
+ Planning:
+   Buffers: shared hit=75
+ Planning Time: 0.156 ms
+ Execution Time: 13.692 ms
+(8 rows)
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, idcliente, importe
+FROM ventas
+WHERE fecha_venta >= DATE '2026-01-10'
+  AND fecha_venta <  DATE '2026-01-11';
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1171.00 rows=70 width=15) (actual time=0.054..2.192 rows=72 loops=1)
+   Filter: ((fecha_venta >= '2026-01-10'::date) AND (fecha_venta < '2026-01-11'::date))
+   Rows Removed by Filter: 49928
+   Buffers: shared hit=421
+ Planning:
+   Buffers: shared hit=5 read=3
+ Planning Time: 0.076 ms
+ Execution Time: 2.206 ms
+(8 rows)
+
+ANALYZE ventas;
+ANALYZE
+SELECT relname, n_live_tup, n_dead_tup, last_analyze, last_autoanalyze
+FROM pg_stat_user_tables
+WHERE relname = 'ventas';
+ relname | n_live_tup | n_dead_tup |         last_analyze          |       last_autoanalyze        
+---------+------------+------------+-------------------------------+-------------------------------
+ ventas  |      50000 |          0 | 2026-12-17 03:41:49.230448+00 | 2026-12-17 03:40:46.440481+00
+(1 row)
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, idcliente, importe
+FROM ventas
+WHERE fecha_venta >= DATE '2026-01-10'
+  AND fecha_venta <  DATE '2026-01-11';
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1171.00 rows=52 width=15) (actual time=0.062..2.209 rows=72 loops=1)
+   Filter: ((fecha_venta >= '2026-01-10'::date) AND (fecha_venta < '2026-01-11'::date))
+   Rows Removed by Filter: 49928
+   Buffers: shared hit=421
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.052 ms
+ Execution Time: 2.219 ms
+(8 rows)
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, fecha_venta, importe
+FROM ventas
+WHERE id > 1000
+ORDER BY id
+LIMIT 100;
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..4.01 rows=100 width=15) (actual time=0.304..0.382 rows=100 loops=1)
+   Buffers: shared hit=2 read=3
+   ->  Index Scan using ventas_pkey on ventas  (cost=0.29..1821.70 rows=48995 width=15) (actual time=0.303..0.376 rows=100 loops=1)
+         Index Cond: (id > 1000)
+         Buffers: shared hit=2 read=3
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.037 ms
+ Execution Time: 0.393 ms
+(9 rows)
+

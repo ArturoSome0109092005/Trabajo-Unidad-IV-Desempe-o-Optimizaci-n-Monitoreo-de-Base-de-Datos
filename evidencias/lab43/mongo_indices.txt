@@ -1,0 +1,59 @@
+=== 1. SIN INDICES SECUNDARIOS: Inserción de 5,000 documentos ===
+INSERT 5,000 docs sin índices secundarios: 31 ms
+
+=== 2. SIN INDICES: Búsqueda por cliente y por estado+fecha ===
+{
+  porClienteAntes: {
+    stage: 'COLLSCAN',
+    executionTimeMillis: 13,
+    nReturned: 23,
+    totalDocsExamined: 50000
+  },
+  porEstadoFechaAntes: {
+    stage: 'COLLSCAN',
+    executionTimeMillis: 16,
+    nReturned: 1127,
+    totalDocsExamined: 50000
+  }
+}
+
+=== 3. Creación de índice simple y compuesto ===
+Índice simple creado: idx_ventas_cliente
+Índice compuesto creado: idx_ventas_estado_fecha
+
+=== 4. CON INDICES: Repetir consultas ===
+{
+  porClienteDespues: {
+    stage: 'IXSCAN',
+    indexName: 'idx_ventas_cliente',
+    executionTimeMillis: 3,
+    nReturned: 23,
+    totalKeysExamined: 23,
+    totalDocsExamined: 23
+  },
+  porEstadoFechaDespues: {
+    stage: 'IXSCAN',
+    indexName: 'idx_ventas_estado_fecha',
+    executionTimeMillis: 1,
+    nReturned: 1127,
+    totalKeysExamined: 1127,
+    totalDocsExamined: 1127
+  }
+}
+
+=== 5. Prueba de costo de escritura CON 4 índices secundarios ===
+{
+  insertSinIndicesMs: 31,
+  insertCon4IndicesMs: 53,
+  incrementoPct: 71,
+  totalIndexSizeKB: 2028,
+  indexSizesKB: {
+    _id_: 4,
+    idx_ventas_cliente: 292,
+    idx_ventas_estado_fecha: 576,
+    idx_test_ciudad: 280,
+    idx_test_importe: 876
+  }
+}
+
+Índices finales mantenidos: _id_, idx_ventas_cliente, idx_ventas_estado_fecha

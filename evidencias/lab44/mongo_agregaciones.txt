@@ -1,0 +1,161 @@
+=== 1. Consulta filtrada y ordenada con índice compuesto {estado:1, fecha_venta:-1} ===
+{
+  stage: 'LIMIT',
+  fetchStage: 'FETCH',
+  indexStage: 'IXSCAN',
+  indexName: 'idx_ventas_estado_fecha',
+  inMemorySort: false,
+  executionTimeMillis: 0,
+  nReturned: 20,
+  totalKeysExamined: 20,
+  totalDocsExamined: 20
+}
+
+=== 2. Pipeline de agregación: Top 10 clientes por monto total (Pagada) ===
+Tiempo de ejecución del pipeline: 44 ms
+[
+  {
+    operaciones: 22,
+    idcliente: 839,
+    totalVentas: 217403.83,
+    ticketPromedio: 9881.99
+  },
+  {
+    operaciones: 22,
+    idcliente: 296,
+    totalVentas: 206200.86,
+    ticketPromedio: 9372.77
+  },
+  {
+    operaciones: 22,
+    idcliente: 1284,
+    totalVentas: 202307.95,
+    ticketPromedio: 9195.82
+  },
+  {
+    operaciones: 22,
+    idcliente: 1156,
+    totalVentas: 197831.35,
+    ticketPromedio: 8992.33
+  },
+  {
+    operaciones: 21,
+    idcliente: 1312,
+    totalVentas: 197269.94,
+    ticketPromedio: 9393.81
+  },
+  {
+    operaciones: 21,
+    idcliente: 949,
+    totalVentas: 192365.14,
+    ticketPromedio: 9160.24
+  },
+  {
+    operaciones: 23,
+    idcliente: 1488,
+    totalVentas: 190477.78,
+    ticketPromedio: 8281.64
+  },
+  {
+    operaciones: 20,
+    idcliente: 801,
+    totalVentas: 188355.8,
+    ticketPromedio: 9417.79
+  },
+  {
+    operaciones: 22,
+    idcliente: 1712,
+    totalVentas: 183828.14,
+    ticketPromedio: 8355.82
+  },
+  {
+    operaciones: 22,
+    idcliente: 1410,
+    totalVentas: 182460.71,
+    ticketPromedio: 8293.67
+  }
+]
+
+=== 3. Estadísticas de uso de índices ($indexStats) ===
+[
+  {
+    name: '_id_',
+    key: {
+      _id: 1
+    },
+    ops: Long('1')
+  },
+  {
+    name: 'idx_ventas_estado_fecha',
+    key: {
+      estado: 1,
+      fecha_venta: -1
+    },
+    ops: Long('1')
+  },
+  {
+    name: 'idx_ventas_cliente',
+    key: {
+      idcliente: 1
+    },
+    ops: Long('0')
+  }
+]
+
+=== 4. Diseño documental: Referenciado vs Desnormalizado ===
+--- Consulta Referenciada (requiere $lookup) ---
+[
+  {
+    _id: 'V-1001',
+    idcliente: 101,
+    fecha_venta: ISODate('2026-01-10T10:00:00.000Z'),
+    estado: 'Pagada',
+    importe: 1850.5,
+    items: [
+      {
+        sku: 'LAP-01',
+        cantidad: 1,
+        precio: 1500
+      },
+      {
+        sku: 'MOU-02',
+        cantidad: 1,
+        precio: 350.5
+      }
+    ],
+    cliente_info: [
+      {
+        _id: 101,
+        nombre: 'Maria Lopez',
+        correo: 'maria.lopez@tienda.mx',
+        ciudad: 'Culiacan',
+        segmento: 'VIP'
+      }
+    ]
+  }
+]
+--- Consulta Desnormalizada (lectura directa en 1 operación) ---
+{
+  _id: 'V-1001',
+  fecha_venta: ISODate('2026-01-10T10:00:00.000Z'),
+  estado: 'Pagada',
+  importe: 1850.5,
+  cliente: {
+    idcliente: 101,
+    nombre: 'Maria Lopez',
+    ciudad: 'Culiacan',
+    segmento: 'VIP'
+  },
+  items: [
+    {
+      sku: 'LAP-01',
+      cantidad: 1,
+      precio: 1500
+    },
+    {
+      sku: 'MOU-02',
+      cantidad: 1,
+      precio: 350.5
+    }
+  ]
+}
